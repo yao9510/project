@@ -1,0 +1,106 @@
+CREATE DATABASE faculty_search;
+USE faculty_search;
+
+-- Accounts (HR/Faculty)
+
+CREATE TABLE accounts (
+    account_id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    full_name VARCHAR(255) NOT NULL,
+    role ENUM('HR', 'FACULTY') NOT NULL,
+    department_id INT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Departments 
+
+CREATE TABLE departments (
+    department_id INT AUTO_INCREMENT PRIMARY KEY,
+    department_name VARCHAR(255) UNIQUE NOT NULL
+);
+
+-- Searches (search-faculty, many-many)
+
+CREATE TABLE searches (
+    search_id INT AUTO_INCREMENT PRIMARY KEY,
+    department_id INT NOT NULL,
+    chair_id INT NOT NULL,
+    start_date DATE,
+    deadline DATE,
+    status ENUM('DRAFT', 'OPEN', 'CLOSED') DEFAULT 'DRAFT',
+
+    FOREIGN KEY (department_id) REFERENCES departments(department_id),
+    FOREIGN KEY (chair_id) REFERENCES accounts(account_id)
+);
+
+-- Search Committee (a committee - many faculty)
+
+CREATE TABLE search_committee (
+    search_id INT,
+    faculty_id INT,
+    committee_role ENUM('CHAIR', 'MEMBER') DEFAULT 'MEMBER',
+
+    PRIMARY KEY (search_id, faculty_id),
+    FOREIGN KEY (search_id) REFERENCES searches(search_id),
+    FOREIGN KEY (faculty_id) REFERENCES accounts(account_id)
+);
+
+-- Jobs
+
+CREATE TABLE jobs (
+    job_id INT AUTO_INCREMENT PRIMARY KEY,
+    search_id INT NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    job_rank ENUM('Assistant', 'Associate', 'Full'),
+    salary_range VARCHAR(255),
+    description TEXT,
+    requirements TEXT,
+    start_date_job DATE,
+    status ENUM('OPEN', 'FILLED', 'CANCELLED') DEFAULT 'OPEN',
+
+    FOREIGN KEY (search_id) REFERENCES searches(search_id)
+);
+
+-- Applications
+
+CREATE TABLE applications (
+    application_id INT AUTO_INCREMENT PRIMARY KEY,
+    job_id INT NOT NULL,
+
+    applicant_name VARCHAR(255) NOT NULL,
+    applicant_email VARCHAR(255) NOT NULL,
+    applicant_birthday DATE,
+    submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status ENUM('SUBMITTED', 'UNDER_REVIEW', 'INTERVIEW', 'REJECTED', 'OFFER')
+           DEFAULT 'SUBMITTED',
+
+    FOREIGN KEY (job_id) REFERENCES jobs(job_id)
+);
+
+-- Application Documents（CV / Cover Letter）
+
+CREATE TABLE application_documents (
+    document_id INT AUTO_INCREMENT PRIMARY KEY,
+    application_id INT NOT NULL,
+    doc_type ENUM('CV', 'COVER_LETTER', 'RESEARCH_STATEMENT', 'TEACHING_STATEMENT'),
+    file_path VARCHAR(500),
+    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (application_id) REFERENCES applications(application_id)
+);
+
+-- Reference Letters (including reference)
+
+CREATE TABLE reference_letters (
+    letter_id INT AUTO_INCREMENT PRIMARY KEY,
+    application_id INT NOT NULL,
+
+    referee_name VARCHAR(255),
+    referee_email VARCHAR(255),
+
+    file_path VARCHAR(500),
+    submitted_at TIMESTAMP,
+
+    FOREIGN KEY (application_id) REFERENCES applications(application_id)
+);
