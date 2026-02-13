@@ -1,0 +1,80 @@
+erDiagram
+
+DEPARTMENTS ||--o{ ACCOUNTS : has
+DEPARTMENTS ||--o{ SEARCHES : owns
+
+ACCOUNTS ||--o{ SEARCHES : chairs
+SEARCHES ||--o{ SEARCH_COMMITTEE : includes
+ACCOUNTS ||--o{ SEARCH_COMMITTEE : participates
+
+SEARCHES ||--o{ JOBS : defines
+JOBS ||--o{ APPLICATIONS : receives
+
+APPLICATIONS ||--o{ APPLICATION_DOCUMENTS : contains
+APPLICATIONS ||--o{ REFERENCE_LETTERS : has
+
+ACCOUNTS {
+    int account_id PK
+    string email
+    string password_hash
+    string full_name
+    enum role
+    int department_id FK
+}
+
+DEPARTMENTS {
+    int department_id PK
+    string department_name
+}
+
+SEARCHES {
+    int search_id PK
+    int department_id FK
+    int chair_id FK
+    date start_date
+    date deadline
+    enum status
+}
+
+SEARCH_COMMITTEE {
+    int search_id FK
+    int faculty_id FK
+    enum committee_role
+}
+
+JOBS {
+    int job_id PK
+    int search_id FK
+    string title
+    enum rank
+    string salary_range
+    text description
+    text requirements
+    date start_date
+    enum status
+}
+
+APPLICATIONS {
+    int application_id PK
+    int job_id FK
+    string applicant_name
+    string applicant_email
+    date application_birthday
+    timestamp submitted_at
+    enum status
+}
+
+APPLICATION_DOCUMENTS {
+    int document_id PK
+    int application_id FK
+    enum doc_type
+    string file_path
+}
+
+REFERENCE_LETTERS {
+    int letter_id PK
+    int application_id FK
+    string referee_name
+    string referee_email
+    string file_path
+}
